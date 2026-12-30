@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-Fire · The 2021 Manavgat wildfire, hour by hour</title>
+<meta name="description" content="Watch the 2021 Manavgat wildfire hour by hour: satellite observations next to an e-Fire spread simulation.">
+<meta property="og:title" content="The 2021 Manavgat wildfire, hour by hour · e-Fire">
+<meta property="og:description" content="The fire satellites saw and the fire the model computed, on one map.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://sefakarabas-forestengineer.github.io/efire-ai/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2305070a'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' font-size='22' fill='%23fff'%3EEFE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#05070a;--panel:#0d1117;--panel2:#141a22;--line:#262d37;--ink:#f5f7fa;--ink2:#a7b0bf;--red:#ff3b3b;--obs:#4a9dff;--sim:#ff8a3d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 "Space Grotesk",system-ui,"Segoe UI",Roboto,sans-serif}
+a{color:inherit;text-underline-offset:4px}:focus-visible{outline:3px solid var(--obs);outline-offset:2px}
+.w{max-width:1160px;margin:0 auto;padding:0 24px}
+nav{display:flex;align-items:center;gap:26px}nav.w{padding-block:18px}
+.logo{margin-right:auto;text-decoration:none;font:800 20px/1 Orbitron,"Arial Black",sans-serif;letter-spacing:.04em}
+.logo small{display:block;font:500 10.5px/1 "Space Grotesk",sans-serif;letter-spacing:.14em;color:var(--ink2);margin-top:6px}
+nav a:not(.logo){font-size:15px;text-decoration:none}nav a:not(.logo):hover{text-decoration:underline}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:7px;min-height:42px;padding:6px 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--ink2)}
+header{padding:52px 0 34px}
+h1{font-size:clamp(2.3rem,5.6vw,4.1rem);line-height:1.04;letter-spacing:-.03em;margin:0 0 20px;max-width:15em;text-wrap:balance}
+h2{font-size:clamp(1.55rem,3vw,2.1rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+h3{font-size:1.06rem;margin:0 0 6px}p{margin:0 0 1em}.lead{font-size:1.14rem;color:var(--ink2);max-width:40em;margin:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px 16px;font-size:15px}
+.bar label{display:inline-flex;align-items:center;gap:8px;min-height:42px;cursor:pointer}
+.bar input[type=checkbox]{width:18px;height:18px;margin:0}
+.bar .base{margin-left:auto;cursor:default}.sw{width:16px;height:12px;border-radius:2px}
+#play{background:var(--red);border-color:var(--red);color:#160000;font-weight:700;min-width:104px}
+.bar label[hidden]{display:none}.tl{flex:1;min-width:180px}#phase{display:flex;gap:3px;padding:0 8px 4px}#phase:empty{display:none}#phase span{border-top:3px solid var(--line);padding-top:4px;font-size:13px;line-height:1.3;color:var(--ink2);white-space:nowrap;overflow:hidden;transition:color .8s,border-color .8s}#phase .past{border-color:#b4bac3}#phase .on{border-color:var(--sim);color:var(--ink)}
+#t{display:block;width:100%;height:42px;margin:0;accent-color:var(--red)}
+.mapwrap{position:relative;border-block:1px solid var(--line)}
+#map{display:block;width:100%;aspect-ratio:16/10;max-height:76vh;min-height:320px;touch-action:pan-y}
+#probe{position:absolute;right:12px;bottom:12px;background:#05070ae6;border:1px solid var(--line);border-radius:7px;padding:5px 11px;font-size:14px;pointer-events:none}
+#probe:empty,#stage:empty{display:none}#stage{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);background:#05070ae6;border:1px solid var(--line);border-radius:7px;padding:5px 11px;font-size:14px;pointer-events:none}
+#err{padding:24px;margin:0}
+.read{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:10px 20px;padding:14px 16px;font-size:14px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.read b{display:block;color:var(--ink);font-size:1.22rem;font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;padding:0 16px 14px;font-size:14px;color:var(--ink2)}.key:empty{display:none}
+.key span{display:inline-flex;align-items:center;gap:7px}.key i{width:14px;height:12px;border-radius:2px}
+.runs{border-top:1px solid var(--line);gap:8px}.runs button{min-width:42px;padding:6px 10px;font-weight:600}#runs{display:flex;flex-wrap:wrap;gap:6px}#runs span{width:10px}.runs button[aria-pressed=true]{background:var(--sim);border-color:var(--sim);color:#1c0c00}
+#desc{flex:1 1 100%;margin:0;color:var(--ink2);line-height:1.45}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:14px}.cards.four{grid-template-columns:repeat(4,1fr)}h3.grp{margin:34px 0 0;font-size:1.15rem}.card{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;text-align:left;padding:0 0 12px;background:var(--panel);overflow:hidden;line-height:1.4}
+.card[aria-pressed=true]{border-color:var(--sim);box-shadow:0 0 0 1px var(--sim)}.card canvas{display:block;width:100%;aspect-ratio:1.15;margin-bottom:10px}.card span{display:block;padding:0 12px;color:var(--ink2);font-size:14px}.card b{display:block;padding:0 12px;font-size:16px}
+.note{font-size:14.5px;color:var(--ink2);max-width:48em;margin:12px 0 0}
+section{padding:76px 0 0}.split{display:grid;grid-template-columns:5fr 7fr;gap:52px;align-items:start}
+.split .panel{padding:16px}#chart svg{display:block;width:100%;height:auto;cursor:pointer}
+svg text{font:13px "Space Grotesk",system-ui,sans-serif;fill:var(--ink2);font-variant-numeric:tabular-nums}
+.maps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 20px;margin-top:26px}.maps.four{grid-template-columns:repeat(4,1fr);gap:20px 16px}
+.maps h4{margin:0;font-size:16px;line-height:1.3}.maps h4 small{display:block;font-weight:400;font-size:13px;color:var(--ink2)}.maps .val{display:block;min-height:22px;font-size:14px;color:var(--ink2);margin-bottom:7px;font-variant-numeric:tabular-nums}
+.maps canvas{display:block;width:100%;aspect-ratio:1.25;border:1px solid var(--line);border-radius:7px;touch-action:pan-y}
+.leg{height:9px;border-radius:2px;margin-top:9px}.legt{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.maps .key{padding:8px 0 0;gap:2px 14px;font-size:13px}.weather{padding:6px 18px 20px;margin-top:26px}.weather .bar{padding-inline:0}.weather h3{margin:20px 0 0}.weather .maps{margin-top:12px}
+.go{background:var(--red);border-color:var(--red);color:#160000;font-weight:700;min-width:104px}#wt{flex:1;min-width:180px;height:42px;margin:0;accent-color:var(--red)}#wtime{font-variant-numeric:tabular-nums;min-width:8em}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}.trio h4{margin:0 0 4px;font-size:15px}.trio svg{display:block;width:100%;height:auto;cursor:pointer}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin:28px 0 24px;border-block:1px solid var(--line);padding:20px 0}.facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}.facts dt{font-size:14.5px;line-height:1.45;color:var(--ink2)}.facts dd{margin:0 0 4px;font-size:1.65rem;font-weight:600;line-height:1.2;letter-spacing:-.02em}
+.body{max-width:44em}.open{display:grid;grid-template-columns:5fr 7fr;gap:52px;align-items:start;margin-top:26px}.open p{color:var(--ink2)}.open ul{list-style:none;margin:0;padding:0}.open li{display:grid;grid-template-columns:15em 1fr;gap:4px 20px;border-top:1px solid var(--line);padding:11px 0;font-size:15.5px}.open li span{color:var(--ink2)}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:30px}.why p,.caps p{color:var(--ink2);margin:0 0 12px}
+button.link{background:none;border:0;padding:0;min-height:32px;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.caps{display:grid;grid-template-columns:1fr 1fr;column-gap:52px;margin-top:26px}.caps div{border-top:1px solid var(--line);padding:18px 0 8px}
+.cta{margin-top:84px;border-top:1px solid var(--line);padding:56px 0}.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;border:1px solid var(--line);text-decoration:none;font-weight:600}
+.btn:hover{border-color:var(--ink2)}.btn.p{background:var(--red);border-color:var(--red);color:#160000}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;font-size:14px;color:var(--ink2)}footer p{max-width:62em}
+@media (max-width:1000px){.cards,.cards.four{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media (max-width:820px){.facts{grid-template-columns:1fr 1fr}.open{grid-template-columns:1fr;gap:20px}.open li{grid-template-columns:1fr}.maps,.maps.four{grid-template-columns:1fr 1fr;gap:18px 12px}.trio{grid-template-columns:1fr}.split,.why,.caps{grid-template-columns:1fr;gap:26px}.caps{gap:0}.read{grid-template-columns:1fr 1fr}.bar .base{margin-left:0}nav{gap:16px}nav .opt{display:none}header{padding-top:28px}section{padding-top:56px}#map{aspect-ratio:1}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="w">
+<a class="logo" href="https://e-fire.ai">EFE<small>E-FIRE ECOLOGY</small></a>
+<a class="opt" href="#fire">The fire</a>
+<a class="opt" href="#compare">Simulations</a>
+<a class="opt" href="#terrain">Terrain</a>
+<a class="opt" href="#weather">Weather</a>
+<a class="opt" href="#open">Open source</a>
+</nav>
+<main>
+<div class="w">
+<header>
+<h1>Watch the 2021 Manavgat wildfire hour by hour</h1>
+<p class="lead">It burned 54,769 hectares in ten days. Blue is the fire satellites saw. Orange is the fire the e-Fire spread engine computed. Play the ten days as one joined run, compare thirteen simulations, A to M, and see the terrain, fuel and weather behind them.</p>
+</header>
+<div class="panel" id="map-panel">
+<div class="bar">
+<label><input type="checkbox" id="sObs" checked><i class="sw" style="background:var(--obs)"></i>Satellite</label>
+<label><input type="checkbox" id="sSim" checked><i class="sw" style="background:var(--sim)"></i>Simulation</label>
+<label id="oldL" hidden><input type="checkbox" id="sOld" checked><i class="sw" style="background:#b4bac3"></i>Earlier simulation</label>
+<label class="base" for="base">Base map <select id="base"></select></label>
+</div>
+<div class="bar runs" role="group" aria-label="Simulation"><div id="runs"></div><p id="desc" aria-live="polite"></p></div>
+<div class="mapwrap"><canvas id="map" role="img"></canvas><div id="probe"></div><div id="stage"></div></div>
+<div class="bar"><button id="play"></button><div class="tl"><input type="range" id="t" min="0" max="231" step="1"><div id="phase" aria-hidden="true"></div></div></div>
+<div class="read" id="read"></div>
+<div class="key" id="key"></div>
+</div>
+<p class="note">The view widens for J, K and O, which burn far beyond the fire area. The white line is the final EFFIS perimeter and the star is where the simulation starts. The bright edge is the newest simulated burn. Light blue is the area a simulation started from, and grey is what earlier simulations in a joined run had burned. Point at the map to read the value there.</p>
+
+<section id="fire">
+<h2>The fire in brief</h2>
+<dl class="facts">
+<div><dt>Start, around midday, in Manavgat, Antalya</dt><dd>28 July 2021</dd></div>
+<div><dt>Until officials reported it under control on 6 August</dt><dd>About 10 days</dd></div>
+<div><dt>Reported at about the same time: Kavaklı, Sarılar, Kalemler and Yeniköy</dt><dd>4 starting places</dd></div>
+<div><dt>Burned area mapped by EFFIS</dt><dd>54,769 ha</dd></div>
+</dl>
+<p class="body">The fire spread from the hills north of Manavgat in hot, dry and windy weather. Within 16 hours satellites saw two large burning areas 19 km apart, which later merged. Several villages were evacuated and eight people were killed.</p>
+<p class="note">Sources differ on the end date: the minister announced control on 6 August, satellites still detected fire in the early hours of 7 August, and a later study gives 11 August for final containment. Sources: <a href="https://bianet.org/haber/manavgat-ta-dort-ayri-yerde-yangin-247829">bianet</a> (starting places), <a href="https://www.turkiyegazetesi.com.tr/yasam/bakan-pakdemirli-acikladi-manavgat-ve-gundogmus-yanginlari-kontrol-altina-alindi-798968">Türkiye Gazetesi</a> (6 August), <a href="https://communities.springernature.com/posts/mediterranean-forests-under-pressure-from-mega-fires-on-the-climate-human-nexus">Springer Nature Communities</a> (11 August, evacuations and deaths).</p>
+</section>
+
+<section id="compare">
+<h2>Thirteen simulations of the same fire</h2>
+<p class="lead">Each map shows the final state. Overlap is the Jaccard index with the real perimeter: 0 is no overlap, 1 is a perfect match. Select one to play it above.</p>
+<h3 class="grp">One start point, original fuel map, four winds</h3><div class="cards four" id="g1"></div>
+<h3 class="grp">One start point, corrected fuel map, four winds</h3><div class="cards four" id="g2"></div>
+<p class="note">With one start point, the best result is H: a corrected fuel map and wind that varies across the area.</p>
+<h3 class="grp">Starts from the area satellites had seen</h3><div class="cards" id="g3"></div>
+<p class="note">K, L and M are not directly comparable with A to H. They start on day five, when satellites had already seen 63% of the final area, and that area on its own scores 0.63. Counting only land that burned after they start, the overlap is 0.12 for K, 0.25 for L and 0.28 for M. The settings of L and M were chosen after the fire, with the real perimeter known. J burned nine times the real area.</p>
+<h3 class="grp">Joined into one run</h3><div class="cards four" id="g4"></div>
+<p class="note">N and O play separate simulations one after another. At each handover the next simulation starts from the area satellites had seen, not from where the previous one ended. What the previous one burned stays on the map in grey and is not counted in the simulated area. The final overlap is that of the last simulation, and it includes land satellites had already seen.</p>
+</section>
+
+<section class="split">
+<div><h2>Simulation A: similar total, wrong place</h2>
+<p>Simulation A ended at 59,900 hectares against 54,769 in reality. Yet the two areas overlap by only 0.12 (Jaccard index, where 1 is a perfect match).</p>
+<p>We show this openly: a spread forecast should be judged by where and when the fire goes, not by total hectares.</p></div>
+<div class="panel" id="chart"></div>
+</section>
+
+<section id="why">
+<h2>Where does the gap come from?</h2>
+<div class="why">
+<div><h3>One start, several fires</h3><p>By hour 16 satellites saw two separate fires 19 km apart. Simulation A has a single start and cannot produce the eastern one.</p><button class="link" data-go="16,relief">Go to hour 16 on the map</button></div>
+<div><h3>The fuel map</h3><p>Tall dense forest made up 60% of the real burn. The model burned that forest slowly and grass and cropland fast, so it ran onto the plain. Simulation E uses a corrected fuel map: more overlap, but too much area.</p><button class="link" data-go="231,fuel">Show the fuel map</button></div>
+<div><h3>Local wind</h3><p>On the first afternoon the model used a north-easterly wind everywhere. The weather archive shows a south-westerly sea breeze towards the coast. Wind that varies across the area raised the overlap from 0.15 (E) to 0.24 (H).</p><button class="link" data-go="3,dem">Show the first afternoon</button></div>
+</div>
+</section>
+
+<section id="terrain">
+<h2>Terrain</h2>
+<p class="lead">The fire burned between the coastal plain and the foothills of the Taurus Mountains. Half of the burned land lies above 290 m, and slopes were mostly moderate.</p>
+<div class="maps" id="m-terrain"></div>
+<p class="note">Point at any terrain or vegetation map to read all of them at that place. White line: final perimeter. Star: start point.</p>
+</section>
+
+<section id="fuel">
+<h2>Vegetation and fuel</h2>
+<p class="lead">Forest covered 76% of the burned area. The fuel map decides where a simulated fire can run, and how fast.</p>
+<div class="maps four" id="m-veg"></div>
+<p class="note">Simulations E to H and M use the corrected fuel map: tall dense forest gets a shrub layer below the trees, and green cropland does not burn.</p>
+</section>
+
+<section id="weather">
+<h2>Weather</h2>
+<p class="lead">At the start point it reached 42 °C, and relative humidity fell to 8%. Play the ten days to see how conditions changed across the area.</p>
+<div class="panel weather">
+<div class="bar"><button class="go" id="wplay"></button><input type="range" id="wt" min="0" max="231" step="1" aria-label="Hour of the weather maps"><b id="wtime"></b></div>
+<h3>Weather archive</h3><div class="maps four" id="m-air"></div>
+<h3>Wind used in the simulations</h3><div class="maps four" id="m-wind"></div>
+<div class="trio" id="trio"></div>
+</div>
+<p class="note">Archive maps come from an 8 km grid and are smoothed; simulation winds are averaged over 5 km cells. Arrows point where the wind blows to. Temperature and humidity in every simulation come from the start point; only the wind varies from cell to cell. The charts show the start point; click one to move the maps to that hour.</p>
+</section>
+
+<section id="efire">
+<h2>What does e-Fire do?</h2>
+<p class="lead">A web console that computes fire spread, compares response options and writes the report.</p>
+<div class="caps">
+<div><h3>Satellite and weather data</h3><p>Satellite fire detections, hourly weather forecasts and archives, elevation, land cover and vegetation indices.</p></div>
+<div><h3>Physics-based spread</h3><p>Surface fire, crown fire initiation and ember spotting on a wind- and slope-aware grid.</p></div>
+<div><h3>Response planning</h3><p>Control lines, retardant, water drops and backburns compared side by side.</p></div>
+<div><h3>3D view and reports</h3><p>Flame heights, buildings and evacuation corridors in 3D; the Incident Action Plan as a PDF.</p></div>
+</div>
+</section>
+
+<section id="open">
+<h2>Built on open data, planned as open source</h2>
+<div class="open">
+<div><p>The satellite, weather, terrain and vegetation data behind these simulations are openly available. Anyone can obtain the same inputs.</p>
+<p>e-Fire will be released as an open-source project, so that researchers, fire services and developers can inspect, test and improve it. The code is not public yet.</p></div>
+<ul>
+<li><a href="https://firms.modaps.eosdis.nasa.gov/">NASA FIRMS</a><span>Satellite fire detections (VIIRS, MODIS)</span></li>
+<li><a href="https://forest-fire.emergency.copernicus.eu/">EFFIS, Copernicus</a><span>Final burned area</span></li>
+<li><a href="https://open-meteo.com/">Open-Meteo</a><span>Hourly weather archive</span></li>
+<li><a href="https://doi.org/10.5270/ESA-c5d3d65">Copernicus DEM</a><span>Elevation, slope and aspect</span></li>
+<li><a href="https://doi.org/10.5281/zenodo.7254221">ESA WorldCover</a><span>Land cover</span></li>
+<li><a href="https://doi.org/10.1038/s41559-023-02206-6">ETH canopy height</a><span>Tree height</span></li>
+<li><a href="https://doi.org/10.5067/GEDI/GEDI02_B.002">NASA GEDI</a><span>Lidar measurements of forest structure</span></li>
+<li><a href="https://sentinels.copernicus.eu/">Sentinel-2, Copernicus</a><span>Vegetation moisture</span></li>
+<li><a href="https://github.com/firelab/windninja">WindNinja</a><span>Open-source wind model for complex terrain</span></li>
+</ul>
+</div>
+</section>
+
+<div class="cta"><h2>Run your own scenario</h2>
+<p class="lead">The console opens with a Google account. You can also see current fires worldwide without signing in.</p>
+<div class="acts"><a class="btn p" href="https://app.e-fire.ai">Open the console</a><a class="btn" href="https://e-fire-509212.projects.earthengine.app/view/efire-live">Current fires</a><a class="btn" href="https://e-fire.ai/about">About e-Fire</a></div></div>
+</div>
+</main>
+<footer><div class="w">
+<p>This page is a research replay of a past fire, not emergency information. To report a fire in Türkiye, call 112.</p>
+<p>Data: EFFIS / Copernicus EMS · NASA FIRMS (VIIRS, MODIS) · Copernicus DEM GLO-30 (© DLR, Airbus; ESA) · ESA WorldCover 2021 (CC BY 4.0) · ETH Global Canopy Height 2020 (Lang et al. 2023, CC BY 4.0) · Open-Meteo (CC BY 4.0) · Sentinel-2 (Copernicus) · GEDI L2B · Wind: WindNinja (USFS Missoula Fire Sciences Laboratory)</p>
+<p>© 2026 e-Fire Ecology</p>
+</div></footer>
+<script src="data.js"></script>
+<script>
+const $=i=>document.getElementById(i),VIEW=[-42,-32,38,32],OBS="#4a9dff",SIM="#ff8a3d";
+const FN=["Grass and crops","Open woodland","Shrub (maquis)","Young dense forest","Tall dense forest","Sparse or bare","Built-up"];
+const TX={play:"Play",pause:"Pause",hour:"Hour",sim:"Simulation",obs:"Satellite",wind:"Wind",from:"m/s from",dir:["north","north-east","east","south-east","south","south-west","west","north-west"],slider:"Hours since the first detection",map:"Map of the Manavgat fire",chart:"Burned area (hectares)",final:"Real area (EFFIS)",water:"Water",base:{relief:"Relief",dem:"Elevation",slope:"Slope",aspect:"Aspect (slope faces)",lc:"Land cover",height:"Canopy height",cover:"Canopy cover",moist:"Live fuel moisture",cbh:"Canopy base height",cbd:"Canopy bulk density",fuel:"Fuel type, original",fuel2:"Fuel type, corrected"},aspect:["North","East","South","West","Flat"],
+ lc:["Forest","Shrub","Grass","Cropland","Built-up","Bare or wetland"],fuel:FN,fuel2:FN.map((n,i)=>i==3?"Dense forest, shrubs below":n),err:"The map could not be opened. Keep data.js next to this page and use a current browser."};
+const W4=["learned wind model driven by the start point","WindNinja wind driven by the start point","WindNinja wind from 81 weather points","WindNinja wind from 81 weather points, holding the values at those points"],N4=["Learned wind model","WindNinja, start point","WindNinja, 81 points","WindNinja, 81 points held"];
+const RUN={};"ABCDEFGH".split("").forEach((k,i)=>RUN[k]=[N4[i%4],"One start point, "+(i<4?"original":"corrected")+" fuel map, "+W4[i%4]+". No satellite data after the start."]);
+RUN.I=["First satellite pass","Starts from the whole area seen in the first satellite pass. Original fuel map. No satellite data after that."];
+RUN.J=["From hour 12","Starts at hour 12 from the area satellites had seen, using satellite data up to then. Original fuel map."];
+RUN.K=["From hour 96, default speed","Starts at hour 96 from the area satellites had seen, at the engine's default spread rate. Original fuel map."];
+RUN.L=["From hour 96","Starts at hour 96 from the area satellites had seen, using satellite data up to then. Original fuel map."];
+RUN.M=["From hour 96, corrected fuel","Same as L, with the corrected fuel map."];
+RUN.N=["E, then M","Two simulations joined, both with the corrected fuel map. E runs from hour 0; at hour 96 M continues from the area satellites had seen."];
+RUN.O=["I, then J, then L","Three simulations joined, all with the original fuel map. I runs from hour 0; J continues from hour 12 and L from hour 96, each from the area satellites had seen."];
+const CHAIN={N:"EM",O:"IJL"},part=(k,h)=>CHAIN[k]?[...CHAIN[k]].filter(q=>D.sims[q].start<=h).pop():k;
+const join=()=>{for(const k in CHAIN){const z=D.sims[CHAIN[k].slice(-1)];D.sims[k]={start:0,J:z.J,ha:z.ha,area:D.obs.area.map((_,h)=>D.sims[part(k,h)].area[h])}}};
+const GRP={g1:"ABCD",g2:"EFGH",g3:"IJKLM",g4:"NO"},WIDE=[-80,-52,80,60],isWide=k=>"JKO".includes(k);
+const FC=["#d9c56a","#7fb35e","#b5652b","#8d63c2","#1c7a4a","#a89a8a","#8a9299"],CAT={lc:["#1c7a4a","#b5652b","#d9c56a","#b07fac","#8a9299","#a89a8a"],fuel:FC,fuel2:FC,aspect:["#4b86c6","#7fbfa9","#d9532c","#e3ab42","#59626b"]};
+const GR=["#141a18","#3f8a50","#c9f0b4"],RAMP={dem:[0,2000,["#1d2a24","#8d7148","#f1e6d2"],"m",0],slope:[0,40,["#1c1518","#b0506a","#ffd3d9"],"°",0],height:[0,30,GR,"m",0],cover:[0,50,GR,"%",0],moist:[50,150,["#111a22","#3f86b5","#cfeaf9"],"%",0],cbh:[0,8,["#10201f","#3a9d96","#d6f5f1"],"m",1],cbd:[0,.12,["#1f160e","#c9762c","#ffe3c2"],"kg/m³",2]};
+const LAY={"m-terrain":["dem","slope","aspect"],"m-veg":["lc","height","cover","moist","cbh","cbd","fuel","fuel2"]};
+const S={h:D.end,obs:true,sim:true,base:"relief",run:"N",t:D.end,f:1,old:true};let shade,obs,sims={},W0,G={},bases={},timer=null,at=()=>-1,cur=null;
+const T=()=>TX,loc=()=>"en-GB",rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
+const ha=x=>(x>=1000?Math.round(x/100)*100:Math.round(x)).toLocaleString(loc())+" ha",num=(x,d)=>x.toLocaleString(loc(),{maximumFractionDigits:d});
+const when=(h,o)=>new Date(Date.parse(D.t0)+h*36e5+108e5).toLocaleString(loc(),{timeZone:"UTC",day:"numeric",month:"short",...(o||{hour:"2-digit",minute:"2-digit"})});
+async function unz(b){const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())}
+function paint(w,h,f){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h);for(let i=0;i<w*h;i++){const p=f(i);if(p){im.data[4*i]=p[0];im.data[4*i+1]=p[1];im.data[4*i+2]=p[2];im.data[4*i+3]=p[3]??255}}x.putImageData(im,0,0);return c}
+const mix=(R,v)=>{v=Math.max(0,Math.min(1,v))*2;const a=R[v<1?0:1],b=R[v<1?1:2],k=v<1?v:v-1;return a.map((q,j)=>q+(b[j]-q)*k)};
+function baseMap(k){if(bases[k])return bases[k];const g=D.ground;
+ if(k=="relief")return bases[k]=paint(D.n,D.n,i=>{const v=shade[i],q=Math.min(1,Math.max(0,(v-8)/50));return v?[26+66*q,32+70*q,34+66*q]:[13,27,38]});
+ const c=CAT[k]&&CAT[k].map(rgb),r=RAMP[k],R=r&&r[2].map(rgb),no=k=="cbh"||k=="cbd";
+ return bases[k]=paint(g.nc,g.nr,i=>W0[i]?[13,27,38]:no&&!G[k][i]?[44,49,56]:c?c[G[k][i]].map(v=>v*.8):mix(R,(G[k][i]/g.lay[k].s-r[0])/(r[1]-r[0])))}
+const unit=k=>RAMP[k][3]=="°"||RAMP[k][3]=="%"?RAMP[k][3]:" "+RAMP[k][3];
+const gval=(k,i)=>W0[i]?TX.water:CAT[k]?TX[k][G[k][i]]:(k=="cbh"||k=="cbd")&&!G[k][i]?"no canopy":(G[k][i]/D.ground.lay[k].s).toFixed(RAMP[k][4])+unit(k);
+const LB={},ORG=[244,122,44],HOT=[255,226,140],OLD=[180,186,195],INI=[168,200,238],ease=x=>x<.5?4*x*x*x:1-(2-2*x)**3/2,cl=x=>Math.max(0,Math.min(1,x)),lp=(a,b,k)=>a.map((q,i)=>q+(b[i]-q)*k);
+function buf(id,w,h){let L=LB[id];if(!L){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h);L=LB[id]={c,x,im,px:new Uint32Array(im.data.buffer)}}return L}
+function layer(id,a,w,h,col){const L=buf(id,w,h),lut=new Uint32Array(256);for(let v=0;v<255;v++){const q=col(v);if(q&&q[1]>0)lut[v]=(Math.round(q[1]*255)<<24|q[0][2]<<16|q[0][1]<<8|q[0][0])>>>0}for(let i=0;i<a.length;i++)L.px[i]=lut[a[i]];L.x.putImageData(L.im,0,0);return L.c}
+/* one picture of a run at hour h; in a joined run the earlier parts turn grey while the next one fades in (f: 0 to 1) */
+function simLayer(run,h,f,still){const n=D.n,M=buf("mix",n,n),P=[...(CHAIN[run]||run)],i=P.indexOf(part(run,h));M.x.clearRect(0,0,n,n);
+ const tone=(v,st,t)=>v==st?INI:still?ORG:lp(HOT,ORG,cl((t-v)/9));
+ P.slice(0,i+1).forEach((k,j)=>{const st=D.sims[k].start;let c;if(j==i)c=v=>v==st?[INI,f]:v<h+1?[tone(v,st,h),cl(h+1-v)*f]:null;
+  else{const e=D.sims[P[j+1]].start,q=j==i-1?f:1,al=S.old||still?1:1-q;if(!al)return;c=v=>v<=e?[lp(tone(v,st,e),OLD,q),al]:null}
+  M.x.drawImage(layer("part",sims[k],n,n,c),0,0)});return M.c}
+function draw(cv=$("map"),run=S.run,h1=S.t,small){const W=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!W)return;cv.width=W*d;cv.height=H*d;const g=cv.getContext("2d");g.scale(d,d);
+ const [x0,y0,x1,y1]=isWide(run)?WIDE:small?[-42,-24,34,24]:VIEW,k=Math[small?"min":"max"](W/(x1-x0),H/(y1-y0)),cx=(x0+x1)/2,cy=(y0+y1)/2,X=x=>W/2+(x-cx)*k,Y=y=>H/2-(y-cy)*k,A=D.ground,L=D.n*D.cell;
+ g.fillStyle="#0d1b26";g.fillRect(0,0,W,H);g.imageSmoothingQuality="high";
+ g.drawImage(baseMap("relief"),X(-L/2),Y(L/2),L*k,L*k);if(!small&&S.base!="relief")g.drawImage(baseMap(S.base),X(A.x0),Y(A.y0),A.nc*A.cell*k,A.nr*A.cell*k);
+ g.imageSmoothingEnabled=S.base=="relief"||small;const O=D.obs,ow=O.nc*O.cell,oh=O.nr*O.cell;
+ g.imageSmoothingEnabled=true;if(small||S.sim){g.globalAlpha=.74;g.drawImage(simLayer(run,h1,small?1:S.f,small),X(-L/2),Y(L/2),L*k,L*k)}
+ if(!small&&S.obs){g.globalAlpha=.64;const c=rgb(OBS);g.drawImage(layer("obs",obs,O.nc,O.nr,v=>v>h1?null:[c,timer?cl((h1-v)/6+.08):1]),X(O.x-ow/2),Y(O.y+oh/2),ow*k,oh*k)}g.globalAlpha=1;
+ g.lineJoin="round";g.beginPath();for(const r of D.rings){r.forEach((p,i)=>g[i?"lineTo":"moveTo"](X(p[0]),Y(p[1])));g.closePath()}g.strokeStyle="#05070a";g.lineWidth=small?2.5:4;g.stroke();g.strokeStyle="#fff";g.lineWidth=small?1:1.6;g.stroke();if(small)return;
+ const txt=(s,x,y,al)=>{g.textAlign=al||"left";g.lineWidth=4;g.strokeStyle="#05070a";g.fillStyle="#fff";g.strokeText(s,x,y);g.fillText(s,x,y)};g.textBaseline="middle";g.font="26px sans-serif";txt("★",X(0),Y(0),"center");
+ g.font="600 14px 'Space Grotesk',system-ui,sans-serif";for(const [s,x,y] of D.towns){const a=X(x),b=Y(y);if(a<8||b<10||a>W-8||b>H-10)continue;g.beginPath();g.arc(a,b,3.5,0,7);g.fillStyle="#fff";g.fill();const e=a>W-100;txt(s,a+(e?-8:8),b,e?"right":"left")}
+ g.beginPath();g.moveTo(16,H-18);g.lineTo(16+10*k,H-18);g.strokeStyle="#fff";g.lineWidth=2.5;g.stroke();txt("10 km",16,H-33);
+ at=e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left-W/2)/k+cx,y=cy-(e.clientY-b.top-H/2)/k,c=Math.floor((x-A.x0)/A.cell),r=Math.floor((A.y0-y)/A.cell);return c<0||r<0||c>=A.nc||r>=A.nr?-1:r*A.nc+c}}
+const shown=()=>{const a=D.sims[S.run].area[S.h];if(S.f>=1||!CHAIN[S.run]||!S.h)return a;const b=D.sims[S.run].area[S.h-1];return b+(a-b)*S.f};
+function phases(){const q=CHAIN[S.run];$("oldL").hidden=!q;$("phase").replaceChildren(...(q?[...q]:[]).map((k,i)=>{const e=document.createElement("span"),a=D.sims[k].start,b=i+1<q.length?D.sims[q[i+1]].start:D.end;e.style.width=100*(b-a)/D.end+"%";e.textContent=b-a<20||innerWidth<820?k:k+", hours "+a+" to "+b;return e}))}
+function read(){const q=CHAIN[S.run],a=part(S.run,S.h);$("stage").textContent=q?"Part "+(q.indexOf(a)+1)+" of "+q.length+": simulation "+a+(q.indexOf(a)?", restarted from the satellite area at hour "+D.sims[a].start:""):"";if(q)[...$("phase").children].forEach((e,i)=>e.className=q[i]==a?"on":i<q.indexOf(a)?"past":"");const w=D.wx[Math.min(S.h,D.wx.length-1)],t=T(),c=(l,v)=>{const d=document.createElement("div"),b=document.createElement("b");b.textContent=v;d.append(l,b);return d};
+ $("t").value=S.h;$("t").setAttribute("aria-valuetext",t.hour+" "+S.h+", "+when(S.h));
+ $("read").replaceChildren(c(t.hour+" "+S.h+" / "+D.end,when(S.h)),c(t.obs,ha(D.obs.area[S.h])),c(t.sim+" "+S.run,D.sims[S.run].area[S.h]==null?"starts at hour "+D.sims[S.run].start:ha(shown())),c(t.wind,num(w[0],1)+" "+t.from+" "+t.dir[Math.round(w[1]/45)%8]));if(cur){cur.setAttribute("x1",cur._x(S.h));cur.setAttribute("x2",cur._x(S.h))}}
+function key(){const k=S.base,K=$("key"),t=T();K.replaceChildren();const add=(c,s)=>{const q=document.createElement("span"),i=document.createElement("i");i.style.background=c;q.append(i,s);K.append(q)};
+ if(CAT[k])CAT[k].forEach((c,i)=>add(`rgb(${rgb(c).map(v=>v*.8|0)})`,t[k][i]));else if(RAMP[k]){const [a,b,c]=RAMP[k];const u=unit(k);add(c[0],num(a,2)+u);add(c[1],num((a+b)/2,2)+u);add(c[2],num(b,2)+u)}}
+function chart(){const B=$("chart"),t=T(),W=Math.max(300,B.clientWidth-34),H=330,mx=Math.max(100000,Math.ceil(D.sims[S.run].area[D.end]/1e5)*1e5),L=58,R=12,Tt=40,b=H-30,x=h=>L+h/D.end*(W-L-R),y=a=>b-a/mx*(b-Tt);
+ const p=a=>{let on=0;return a.map((v,h)=>v==null?"":(on++?"L":"M")+x(h).toFixed(1)+" "+y(v).toFixed(1)).join("")};let s=`<h3>${t.chart}</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t.chart}"><clipPath id="cl"><rect x="${L}" y="${Tt}" width="${W-L-R}" height="${b-Tt+2}"/></clipPath>`;
+ [[OBS,t.obs],[SIM,t.sim+" "+S.run],["#5d6776","Others"]].forEach(([c,n],i)=>s+=`<rect x="${4+i*106}" y="8" width="14" height="4" fill="${c}"/><text x="${24+i*106}" y="15">${n}</text>`);
+ for(let v=0;v<=mx;v+=mx/4)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#262d37"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${num(v)}</text>`;
+ for(let h=12;h<D.end-(W<480?24:0);h+=W<480?72:48)s+=`<text x="${x(h)}" y="${H-8}" text-anchor="middle">${when(h,{})}</text>`;
+ s+=`<line x1="${L}" x2="${W-R}" y1="${y(D.effis)}" y2="${y(D.effis)}" stroke="#fff" stroke-dasharray="5 4"/><text x="${L+6}" y="${y(D.effis)+18}" style="fill:#fff">${t.final}</text>${Object.keys(RUN).filter(k=>k!=S.run&&!CHAIN[k]).map(k=>`<path d="${p(D.sims[k].area)}" fill="none" stroke="#5d6776" stroke-width="1.2" clip-path="url(#cl)"/>`).join("")}<path d="${p(D.obs.area)}" fill="none" stroke="${OBS}" stroke-width="2.6"/>${[...(CHAIN[S.run]||"")].slice(1).map(k=>`<line x1="${x(D.sims[k].start)}" x2="${x(D.sims[k].start)}" y1="${Tt}" y2="${b}" stroke="#a7b0bf" stroke-dasharray="2 4"/>`).join("")}<path d="${[...(CHAIN[S.run]||S.run)].map((k,i,q)=>p(D.sims[k].area.map((v,h)=>i+1<q.length&&h>=D.sims[q[i+1]].start?null:v))).join("")}" fill="none" stroke="${SIM}" stroke-width="2.6"/><line id="cur" y1="${Tt}" y2="${b}" stroke="#fff" opacity=".6"/></svg>`;
+ B.innerHTML=s;cur=$("cur");cur._x=x;const v=B.querySelector("svg"),go=e=>{const r=v.getBoundingClientRect();stop();S.h=Math.max(0,Math.min(D.end,Math.round(((e.clientX-r.left)*W/r.width-L)/(W-L-R)*D.end)));tick()};v.onclick=go;v.onpointermove=e=>{if(e.buttons)go(e)}}
+const tick=()=>{S.t=S.h;S.f=1;draw();read()},stop=()=>{if(timer){cancelAnimationFrame(timer);timer=null;tick()}$("play").textContent=T().play};
+const calm=matchMedia("(prefers-reduced-motion:reduce)"),HOUR=100,FADE=2200;
+function run(){let last=null,hold=null;S.t=S.h;const step=now=>{const dt=last==null?0:Math.min(60,now-last);last=now;
+  if(hold!=null){hold+=dt;S.f=ease(cl(hold/FADE));draw();read();if(hold>=FADE){hold=null;S.f=1}}
+  else{const was=part(S.run,S.t);let t=Math.min(D.end,S.t+dt/HOUR);const is=part(S.run,t);if(is!=was){t=D.sims[is].start;if(!calm.matches){hold=0;S.f=0}}S.t=t;const h=Math.floor(t);draw();if(h!=S.h||hold!=null){S.h=h;read()}if(t>=D.end){timer=requestAnimationFrame(()=>stop());return}}
+  timer=requestAnimationFrame(step)};timer=requestAnimationFrame(step)}
+const pick=k=>{S.run=k;runs();phases();chart();tick()};
+const cards={};
+function runs(){const R=$("runs");if(!R.children.length)for(const g in GRP){if(g!="g1")R.append(document.createElement("span"));for(const k of GRP[g]){const b=document.createElement("button");b.textContent=k;b.setAttribute("aria-label","Simulation "+k+": "+RUN[k][1]);b.onclick=()=>pick(k);R.append(b);
+  const s=D.sims[k],c=document.createElement("button"),v=document.createElement("canvas"),h=document.createElement("b"),n=document.createElement("span"),q=document.createElement("span");c.className="card";h.textContent="Simulation "+k;n.textContent=RUN[k][0];q.textContent=ha(s.ha)+" · overlap "+s.J.toFixed(2);c.append(v,h,n,q);c.onclick=()=>{stop();S.h=0;pick(k);$("map-panel").scrollIntoView();$("play").click()};$(g).append(c);cards[k]=[b,c]}}
+ for(const k in cards)for(const e of cards[k])e.setAttribute("aria-pressed",k==S.run);$("desc").textContent="Simulation "+S.run+": "+RUN[S.run][1]}
+const thumbs=()=>Object.keys(RUN).forEach(k=>draw(cards[k][1].firstChild,k,D.end,true));
+/* terrain, vegetation, weather */
+function pane(cv,box){const W=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;const g=cv.getContext("2d");g.scale(d,d);const [x0,y0,x1,y1]=box,k=Math.max(W/(x1-x0),H/(y1-y0)),cx=(x0+x1)/2,cy=(y0+y1)/2;return{g,W,H,k,cx,cy,X:x=>W/2+(x-cx)*k,Y:y=>H/2-(y-cy)*k}}
+function ring({g,X,Y},coast){if(coast){g.strokeStyle="#ffffff90";g.lineWidth=1;for(const r of D.coast){g.beginPath();r.forEach((p,i)=>g[i?"lineTo":"moveTo"](X(p[0]),Y(p[1])));g.stroke()}}
+ for(const [c,w] of [["#05070a",3.2],["#fff",1.3]]){g.beginPath();for(const r of D.rings){r.forEach((p,i)=>g[i?"lineTo":"moveTo"](X(p[0]),Y(p[1])));g.closePath()}g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+ g.font="16px sans-serif";g.textAlign="center";g.textBaseline="middle";g.lineWidth=3;g.strokeStyle="#05070a";g.fillStyle="#fff";g.strokeText("★",X(0),Y(0));g.fillText("★",X(0),Y(0))}
+function card(par,title,ramp){const d=document.createElement("div"),h=document.createElement("h4"),v=document.createElement("span"),c=document.createElement("canvas");[title,v._s]=title.split("|");h.textContent=title;v.className="val";if(v._s){const q=document.createElement("small");q.textContent=v._s;h.append(q)}c.setAttribute("role","img");c.setAttribute("aria-label",title+" map");d.append(h,v,c);
+ if(ramp){const l=document.createElement("div"),n=document.createElement("div");l.className="leg";l.style.background=`linear-gradient(90deg,${ramp[2].join()})`;n.className="legt";for(const x of [ramp[0],(ramp[0]+ramp[1])/2,ramp[1]]){const q=document.createElement("span");q.textContent=num(x,2)+(x==ramp[1]?(ramp[3].length==1&&ramp[3]!="m"?"":" ")+ramp[3]:"");n.append(q)}d.append(l,n)}$(par).append(d);return[c,v,d]}
+const land={};
+function lands(){const A=D.ground;for(const id in LAY)for(const k of LAY[id]){if(!land[k]){const c=land[k]=card(id,TX.base[k],RAMP[k]);if(CAT[k]){const l=document.createElement("div");l.className="key";CAT[k].forEach((q,i)=>{const e=document.createElement("span"),b=document.createElement("i");b.style.background=`rgb(${rgb(q).map(v=>v*.8|0)})`;e.append(b,TX[k][i]);l.append(e)});c[2].append(l)}
+   c[0].onpointermove=c[0].onpointerdown=e=>{const i=c[0]._at(e);for(const q in land)land[q][1].textContent=i<0?"":gval(q,i)};c[0].onpointerleave=()=>{for(const q in land)land[q][1].textContent=""}}
+  const cv=land[k][0],P=pane(cv,VIEW),{g,X,Y}=P;g.imageSmoothingEnabled=false;g.drawImage(baseMap(k),X(A.x0),Y(A.y0),A.nc*A.cell*P.k,A.nr*A.cell*P.k);ring(P);
+  cv._at=e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left-P.W/2)/P.k+P.cx,y=P.cy-(e.clientY-b.top-P.H/2)/P.k,c=Math.floor((x-A.x0)/A.cell),r=Math.floor((A.y0-y)/A.cell);return c<0||r<0||c>=A.nc||r>=A.nr?-1:r*A.nc+c}}}
+const bil=(F,at)=>(x,y)=>{const a=Math.min(F.nx-1.001,Math.max(0,(x-F.x0)/F.step)),b=Math.min(F.ny-1.001,Math.max(0,(F.y0-y)/F.step)),c=a|0,r=b|0,p=a-c,q=b-r;return(at(r,c)*(1-p)+at(r,c+1)*p)*(1-q)+(at(r+1,c)*(1-p)+at(r+1,c+1)*p)*q};
+const airF=(f,h,s,o)=>bil(D.air,(r,c)=>AIR[((f*D.wx.length+h)*D.air.ny+r)*D.air.nx+c]/s-o),winF=(w,p,h)=>bil(D.wind,(r,c)=>WIN[(((w*2+p)*D.wx.length+h)*D.wind.ny+r)*D.wind.nx+c]/4-30);
+const WR=[0,12,["#0f1c1a","#2f9c78","#d2ffe9"],"m/s",1],vec=(u,v)=>[(x,y)=>Math.hypot(u(x,y),v(x,y)),u,v];
+const FLD=[["m-air","Temperature",[10,45,["#1b1620","#c4532f","#ffe08a"],"°C",0],h=>[airF(0,h,4,10)]],["m-air","Relative humidity",[0,100,["#1c1710","#3c7fb8","#d3ecff"],"%",0],h=>[airF(1,h,1,0)]],["m-air","Wind",WR,h=>vec(airF(2,h,4,30),airF(3,h,4,30))],["m-air","Wind gusts",[0,25,WR[2],"m/s",0],h=>[airF(4,h,8,0)]],
+ ...["A, E, I to M","B, F","C, G","D, H"].map((a,i)=>["m-wind",N4[i]+"|Simulations "+a,WR,h=>vec(winF(i,0,h),winF(i,1,h))])];
+const air=[];let wh=27,wtimer=null,AIR,WIN,pt=[0,0];
+function sky(){FLD.forEach(([id,name,R,make],n)=>{if(!air[n]){air[n]=card(id,name,R);const cv=air[n][0];cv.onpointermove=cv.onpointerdown=e=>{const b=cv.getBoundingClientRect(),P=cv._p;pt=[(e.clientX-b.left-P.W/2)/P.k+P.cx,P.cy-(e.clientY-b.top-P.H/2)/P.k];vals()};cv.onpointerleave=()=>{pt=[0,0];vals()}}
+  const cv=air[n][0],P=cv._p=pane(cv,VIEW),{g,W,H,X,Y,k,cx,cy}=P,F=cv._f=make(wh),C=R[2].map(rgb),p=5,w=Math.ceil(W/p),h=Math.ceil(H/p);
+  g.imageSmoothingEnabled=true;g.drawImage(paint(w,h,i=>mix(C,(F[0](cx+((i%w+.5)*p-W/2)/k,cy-(((i/w|0)+.5)*p-H/2)/k)-R[0])/(R[1]-R[0]))),0,0,w*p,h*p);
+  if(F[1])for(let a=-37;a<=37;a+=10)for(let b=-28;b<=30;b+=10){const u=F[1](a,b),v=F[2](a,b),s=Math.hypot(u,v);if(s<.3)continue;const L=6+Math.min(12,s)*1.5,x=u/s*L/2,y=-v/s*L/2,q=X(a),z=Y(b),t=Math.atan2(y,x);for(const [c,lw] of [["#05070a",3.4],["#fff",1.4]]){g.strokeStyle=c;g.lineWidth=lw;g.lineCap="round";g.beginPath();g.moveTo(q-x,z-y);g.lineTo(q+x,z+y);g.moveTo(q+x-5*Math.cos(t-.5),z+y-5*Math.sin(t-.5));g.lineTo(q+x,z+y);g.lineTo(q+x-5*Math.cos(t+.5),z+y-5*Math.sin(t+.5));g.stroke()}}
+  ring(P,true)});vals();$("wt").value=wh;$("wt").setAttribute("aria-valuetext",when(wh));$("wtime").textContent=when(wh);for(const l of document.querySelectorAll(".wc")){l.setAttribute("x1",l.dataset.l*1+wh/D.end*l.dataset.w);l.setAttribute("x2",l.dataset.l*1+wh/D.end*l.dataset.w)}}
+function vals(){FLD.forEach(([,,R],n)=>{const F=air[n][0]._f,v=F[0](...pt);let t=v.toFixed(R[4])+(R[3]=="%"?"":" ")+R[3];if(F[1])t+=" from "+TX.dir[Math.round((Math.atan2(-F[1](...pt),-F[2](...pt))*180/Math.PI+360)/45)%8];air[n][1].textContent=t+(pt[0]||pt[1]?"":" at the start")})}
+function trio(){$("trio").replaceChildren();[["Temperature (°C)",2,20,45,"#ff9a5c"],["Relative humidity (%)",3,0,100,"#6db3f2"],["Wind speed (m/s)",0,0,10,"#5fd0a5"]].forEach(([t,j,lo,hi,c])=>{const d=document.createElement("div");$("trio").append(d);const W=Math.max(260,d.clientWidth),H=170,L=34,x=h=>L+h/D.end*(W-L-8),top=Math.max(hi,...D.wx.map(w=>w[j])),y=v=>H-26-(v-lo)/(top-lo)*(H-40);let s=`<h4>${t}</h4><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t} by hour at the start point">`;
+  for(const v of [lo,(lo+hi)/2,hi])s+=`<line x1="${L}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="#262d37"/><text x="${L-7}" y="${y(v)+4}" text-anchor="end">${num(v,1)}</text>`;for(let h=15;h<D.end-20;h+=72)s+=`<text x="${x(h)}" y="${H-6}">${when(h,{})}</text>`;
+  s+=`<path d="${D.wx.slice(0,D.end+1).map((w,h)=>(h?"L":"M")+x(h).toFixed(1)+" "+y(w[j]).toFixed(1)).join("")}" fill="none" stroke="${c}" stroke-width="2"/><line class="wc" data-l="${L}" data-w="${W-L-8}" y1="8" y2="${H-26}" stroke="#fff" opacity=".6"/></svg>`;d.innerHTML=s;const v=d.querySelector("svg");v.onclick=e=>{const r=v.getBoundingClientRect();wstop();wh=Math.max(0,Math.min(D.end,Math.round(((e.clientX-r.left)*W/r.width-L)/(W-L-8)*D.end)));sky()}})}
+const wstop=()=>{clearInterval(wtimer);wtimer=null;$("wplay").textContent=TX.play};
+$("wplay").onclick=()=>{if(wtimer)return wstop();if(wh>=D.end)wh=0;$("wplay").textContent=TX.pause;wtimer=setInterval(()=>{wh++;sky();if(wh>=D.end)wstop()},150)};$("wt").oninput=e=>{wstop();wh=+e.target.value;sky()};
+const env=()=>{lands();trio();sky();if(!wtimer)$("wplay").textContent=TX.play};
+function all(){const t=T();$("play").textContent=timer?t.pause:t.play;$("t").setAttribute("aria-label",t.slider);$("map").setAttribute("aria-label",t.map);
+ $("base").replaceChildren(...Object.entries(t.base).map(([k,n])=>new Option(n,k,false,k==S.base)));runs();phases();chart();key();thumbs();tick()}
+$("play").onclick=()=>{if(timer)return stop();if(S.h>=D.end)S.h=0;tick();run();$("play").textContent=T().pause};
+$("t").oninput=e=>{stop();S.h=+e.target.value;tick()};$("sObs").onchange=e=>{S.obs=e.target.checked;draw()};$("sSim").onchange=e=>{S.sim=e.target.checked;draw()};$("sOld").onchange=e=>{S.old=e.target.checked;draw()};$("base").onchange=e=>{S.base=e.target.value;key();draw()};
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const [h,k]=b.dataset.go.split(",");stop();S.h=+h;S.base=k;S.run="A";all();$("map-panel").scrollIntoView()});
+$("map").onpointermove=$("map").onpointerdown=e=>{const i=at(e),k=S.base=="relief"?"dem":S.base;$("probe").textContent=i<0?"":W0[i]?TX.water:TX.base[k]+": "+gval(k,i)};$("map").onpointerleave=()=>$("probe").textContent="";
+(async()=>{const q=new URLSearchParams(location.search);if(q.has("h"))S.h=Math.max(0,Math.min(D.end,parseInt(q.get("h"))||0));if(RUN[q.get("sim")])S.run=q.get("sim");if(T().base[q.get("base")])S.base=q.get("base");
+ try{shade=await unz(D.shade);obs=await unz(D.obs.gz);for(const k in D.sims)sims[k]=await unz(D.sims[k].gz);join();W0=await unz(D.ground.water);AIR=await unz(D.air.gz);WIN=await unz(D.wind.gz);for(const k in D.ground.lay)G[k]=await unz(D.ground.lay[k].gz);all();env();document.body.dataset.ready=1}
+ catch(e){console.error(e);$("map-panel").innerHTML='<p id="err"></p>';$("err").textContent=T().err}})();
+let rz,lw=innerWidth;addEventListener("resize",()=>{if(innerWidth==lw)return;lw=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{all();env()},150)});
+</script>
+</body>
+</html>
